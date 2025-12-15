@@ -1,0 +1,84 @@
+# Fichiers temporaires et logs
+*.log
+*.tmp
+*.bak
+*~
+
+# Fichiers d'état et de cache
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+.terraform.d/
+
+# Fichiers personnels
+terraform.tfvars
+!terraform.tfvars.example
+
+# Secrets et credentials
+*.key
+*.pem
+.ssh/
+credentials
+secrets
+
+# Fichiers OS
+.DS_Store
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# IDE et Editeurs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.vim/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Node (si utilisé)
+node_modules/
+npm-debug.log
+
+# Ansible
+*.retry
+.ansible/
+
+# Variables locales
+.env
+.env.local
+*.vars
+
+# Fichiers de build
+*.o
+*.so
+*.dylib
+*.exe
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Fichiers spécifiques du TP
+# Les logs d'exécution ne sont pas versionnés
+part1/user_creation_*.log
+part2/ansible.log
+
+# Données sensibles
+users_backup.txt
+users_old.txt
+
+# Fichiers générés
+.generated/
+temp/

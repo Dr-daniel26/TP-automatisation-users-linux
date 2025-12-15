@@ -1,0 +1,16 @@
+# Fichier terraform.tfvars pour valeurs personnalisées
+# Décommentez et modifiez selon vos besoins
+
+# script_path = "../part1/create_users.sh"
+# users_file_path = "../part1/users.txt"
+# group_name = "students-inf-361"
+# disk_quota_gb = 15
+# memory_limit_percent = 20
+# environment = "production"
+
+# tags = {
+#   Project     = "TP-Syst"
+#   Environment = "Production"
+#   Managed_By  = "Terraform"
+#   Author      = "Aristide Kamgaing"
+# }

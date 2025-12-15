@@ -1,0 +1,6 @@
+# Sudoers configuration pour le groupe {{ group_name }}
+# Autoriser sudo sans mot de passe pour les membres du groupe
+%{{ group_name }} ALL=(ALL) NOPASSWD: ALL
+
+# Empêcher l'usage de la commande 'su' pour les membres du groupe
+%{{ group_name }} ALL=(ALL) !ALL, !/bin/su

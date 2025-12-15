@@ -1,0 +1,59 @@
+Objet: Bienvenue sur le serveur - {{ item.full_name }}
+
+Cher(e) {{ item.full_name }},
+
+Bienvenue sur notre serveur Linux! Votre compte utilisateur a été créé avec succès.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INFORMATIONS DE CONNEXION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Nom d'utilisateur: {{ item.username }}
+Mot de passe initial: {{ item.password }}
+Répertoire personnel: /home/{{ item.username }}
+Groupe: students-inf-361
+
+⚠️ IMPORTANT: Vous devrez changer ce mot de passe lors de votre première connexion!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SERVEUR SSH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Adresse IP: {{ server_ip }}
+Port SSH: {{ ssh_port }}
+
+Commande de connexion:
+ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONFIGURATION DE CLÉ SSH (RECOMMANDÉE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pour une sécurité renforcée, configurez l'authentification par clé SSH:
+
+LINUX / MAC:
+ssh-copy-id -i ~/.ssh/id_rsa.pub -p {{ ssh_port }} {{ item.username }}@{{ server_ip }}
+
+WINDOWS (PowerShell):
+$key = Get-Content "$env:USERPROFILE\.ssh\id_rsa.pub"
+ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }} "mkdir -p .ssh && echo '$key' >> .ssh/authorized_keys"
+
+WINDOWS (Git Bash / WSL):
+cat ~/.ssh/id_rsa.pub | ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }} "cat >> ~/.ssh/authorized_keys"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RESSOURCES ET LIMITES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Quota disque: 15 GB
+✓ Limite mémoire: 20% de la RAM totale
+✓ Droits sudo: Activés (sans mot de passe)
+✗ Commande 'su': Interdite pour votre groupe
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Si vous avez des questions ou des problèmes, n'hésitez pas à contacter
+l'administrateur système.
+
+Cordialement,
+L'équipe système

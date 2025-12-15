@@ -1,0 +1,5 @@
+alice;Password123!;Alice Johnson;+237123456789;alice@example.com;/bin/bash
+bob;SecurePass456;Bob Smith;+237123456790;bob@example.com;/bin/zsh
+charlie;MyPassword789;Charlie Brown;+237123456791;charlie@example.com;/bin/bash
+diana;Diana@2024;Diana Prince;+237123456792;diana@example.com;/bin/bash
+ethan;Ethan_Pass001;Ethan Hunt;+237123456793;ethan@example.com;/bin/bash

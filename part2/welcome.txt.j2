@@ -1,0 +1,75 @@
+╔════════════════════════════════════════════════════════════╗
+║          Bienvenue, {{ item.full_name }}!
+╚════════════════════════════════════════════════════════════╝
+
+Cher(e) {{ item.full_name }},
+
+Bienvenue sur le serveur! Voici vos informations de connexion:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INFORMATIONS DE CONNEXION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Nom d'utilisateur: {{ item.username }}
+Email: {{ item.email }}
+Téléphone: {{ item.phone }}
+Répertoire personnel: /home/{{ item.username }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SERVEUR SSH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Adresse IP: {{ server_ip }}
+Port SSH: {{ ssh_port }}
+
+Commande de connexion SSH:
+ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONFIGURATION DE CLÉ SSH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pour améliorer votre sécurité, configurez l'authentification par clé SSH:
+
+Sur Linux/Mac:
+ssh-copy-id -i ~/.ssh/id_rsa.pub -p {{ ssh_port }} {{ item.username }}@{{ server_ip }}
+
+Sur Windows (PowerShell):
+$pubKey = Get-Content "$env:USERPROFILE\.ssh\id_rsa.pub"
+ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }} "echo $pubKey >> ~/.ssh/authorized_keys"
+
+Sur Windows (avec OpenSSH):
+type %USERPROFILE%\.ssh\id_rsa.pub | ssh -p {{ ssh_port }} {{ item.username }}@{{ server_ip }} "cat >> .ssh/authorized_keys"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INFORMATIONS IMPORTANTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ CHANGEMENT DE MOT DE PASSE OBLIGATOIRE
+  À votre première connexion, vous devrez changer votre mot de passe.
+
+✓ GROUPE: {{ group_name }}
+  Vous êtes membre du groupe {{ group_name }}.
+
+✓ QUOTA DISQUE: 15 GB
+  L'espace disque de votre répertoire personnel est limité à 15 Go.
+
+✓ LIMITE MÉMOIRE: 20% RAM
+  Vous ne pouvez pas lancer un processus qui consomme plus de 20% de la RAM.
+
+✓ DROITS SUDO
+  Vous avez les droits sudo. La commande 'su' est interdite pour votre groupe.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTACTS ET ASSISTANCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pour toute assistance ou problème technique, veuillez contacter
+l'administrateur système ou envoyer un email à: admin@example.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Bon travail!
+
+Date de création: {{ ansible_date_time.iso8601 }}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

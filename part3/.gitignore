@@ -1,0 +1,39 @@
+# Fichiers Terraform à ignorer
+
+# Fichiers d'état local
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Dossiers Terraform
+.terraform/
+.terraform.d/
+
+# Fichiers de plans
+*.tfplan
+plan.tfplan
+
+# Variables
+terraform.tfvars
+!terraform.tfvars.example
+
+# Logs
+*.log
+crash.log
+crash.*.log
+
+# Fichiers OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Fichiers temporaires
+tmp/
+temp/
+*.tmp

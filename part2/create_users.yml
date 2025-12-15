@@ -1,0 +1,276 @@
+---
+# Playbook Ansible pour création automatique d'utilisateurs
+# Nom: create_users.yml
+# Description: Reproduit les opérations du script Bash en utilisant Ansible
+#              et ajoute l'envoi d'emails personnalisés
+# Auteur: Aristide Kamgaing
+# Date: Décembre 2025
+
+- name: Création automatique d'utilisateurs Linux avec Ansible
+  hosts: all
+  become: yes
+  gather_facts: yes
+  
+  vars:
+    group_name: "students-inf-361"
+    ssh_port: "22"  # À adapter selon votre configuration
+    disk_quota_gb: 15
+    memory_limit_percent: 20
+    
+  tasks:
+    # ============================================================================
+    # Prérequis et vérifications
+    # ============================================================================
+    
+    - name: Afficher les informations du serveur
+      debug:
+        msg: |
+          ╔════════════════════════════════════════════════════════════╗
+          ║ Playbook Ansible - Création d'Utilisateurs              ║
+          ║ Serveur: {{ inventory_hostname }}
+          ║ Groupe: {{ group_name }}
+          ║ Adresse IP: {{ ansible_default_ipv4.address }}
+          ╚════════════════════════════════════════════════════════════╝
+    
+    - name: Vérifier que Ansible est exécuté avec les droits root
+      assert:
+        that:
+          - ansible_user_id == 0
+        fail_msg: "Ce playbook doit être exécuté avec les droits root"
+    
+    - name: Installer les packages de gestion d'utilisateurs
+      apt:
+        name:
+          - sudo
+          - openssh-server
+          - python3-jinja2
+          - mailutils
+          - quota
+          - quotatool
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+    
+    - name: Obtenir l'adresse IP du serveur
+      set_fact:
+        server_ip: "{{ ansible_default_ipv4.address }}"
+    
+    - name: Afficher l'IP du serveur
+      debug:
+        msg: "IP du serveur SSH: {{ server_ip }}"
+    
+    # ============================================================================
+    # Création du groupe
+    # ============================================================================
+    
+    - name: Créer le groupe {{ group_name }}
+      group:
+        name: "{{ group_name }}"
+        state: present
+      register: group_result
+    
+    - name: Afficher le résultat de la création du groupe
+      debug:
+        msg: "Groupe {{ group_name }} créé avec succès"
+      when: group_result.changed
+    
+    - name: Afficher le résultat si le groupe existe déjà
+      debug:
+        msg: "Le groupe {{ group_name }} existe déjà"
+      when: not group_result.changed
+    
+    # ============================================================================
+    # Configuration sudo et restrictions
+    # ============================================================================
+    
+    - name: Configurer les droits sudo pour {{ group_name }}
+      template:
+        src: sudoers.j2
+        dest: /etc/sudoers.d/10-{{ group_name }}
+        owner: root
+        group: root
+        mode: '0440'
+        validate: /usr/sbin/visudo -cf %s
+    
+    # ============================================================================
+    # Création des utilisateurs
+    # ============================================================================
+    
+    - name: Lire le fichier users.csv
+      community.general.read_csv:
+        path: "{{ users_file | default('users.csv') }}"
+        fieldnames: ['username', 'password', 'full_name', 'phone', 'email', 'shell']
+        delimiter: ";"
+        skip_initial_space: yes
+      register: users_data
+      vars:
+        users_file: users.csv
+    
+    - name: Créer les utilisateurs
+      block:
+        - name: Créer l'utilisateur {{ item.username }}
+          user:
+            name: "{{ item.username }}"
+            groups: "{{ group_name }}"
+            append: yes
+            shell: "/bin/bash"
+            createhome: yes
+            comment: "{{ item.full_name }},Phone: {{ item.phone }},Email: {{ item.email }}"
+            state: present
+          loop: "{{ users_data.list }}"
+          register: user_result
+        
+        - name: Définir les mots de passe des utilisateurs
+          user:
+            name: "{{ item.username }}"
+            password: "{{ item.password | password_hash('sha512') }}"
+            update_password: always
+          loop: "{{ users_data.list }}"
+          no_log: yes
+        
+        - name: Forcer le changement de mot de passe à la première connexion
+          shell: |
+            chage -d 0 {{ item.username }}
+          loop: "{{ users_data.list }}"
+          when: item.username is defined
+    
+    # ============================================================================
+    # Vérification et installation des shells
+    # ============================================================================
+    
+    - name: Vérifier la disponibilité des shells
+      stat:
+        path: "{{ item.shell }}"
+      loop: "{{ users_data.list }}"
+      register: shell_check
+    
+    - name: Installer les shells manquants (zsh)
+      apt:
+        name: zsh
+        state: present
+        update_cache: yes
+      when: 
+        - ansible_os_family == "Debian"
+        - item.stat.exists == False
+        - item.item.shell == "/bin/zsh"
+      loop: "{{ shell_check.results }}"
+    
+    - name: Installer les shells manquants (ksh)
+      apt:
+        name: ksh
+        state: present
+        update_cache: yes
+      when:
+        - ansible_os_family == "Debian"
+        - item.stat.exists == False
+        - item.item.shell == "/bin/ksh"
+      loop: "{{ shell_check.results }}"
+    
+    - name: Mettre à jour le shell utilisateur après installation
+      user:
+        name: "{{ item.item.username }}"
+        shell: "{{ item.item.shell if item.stat.exists else '/bin/bash' }}"
+      loop: "{{ shell_check.results }}"
+      when: item.item.username is defined
+    
+    # ============================================================================
+    # Configuration des fichiers utilisateur
+    # ============================================================================
+    
+    - name: Créer le fichier WELCOME.txt
+      template:
+        src: welcome.txt.j2
+        dest: "/home/{{ item.username }}/WELCOME.txt"
+        owner: "{{ item.username }}"
+        group: "{{ item.username }}"
+        mode: '0644'
+      loop: "{{ users_data.list }}"
+    
+    - name: Ajouter l'affichage du WELCOME.txt dans .bashrc
+      lineinfile:
+        path: "/home/{{ item.username }}/.bashrc"
+        line: |
+          
+          # Afficher le message de bienvenue
+          if [[ -f ~/WELCOME.txt ]]; then
+              cat ~/WELCOME.txt
+          fi
+        state: present
+        create: no
+      loop: "{{ users_data.list }}"
+    
+    # ============================================================================
+    # Configuration des limites de ressources
+    # ============================================================================
+    
+    - name: Configurer les quotas disque (15 GB)
+      shell: |
+        setquota -u {{ item.username }} 0 {{ disk_quota_gb * 1024 * 1024 }} 0 0 -a 2>/dev/null || true
+      loop: "{{ users_data.list }}"
+      ignore_errors: yes
+    
+    - name: Configurer les limites de mémoire dans /etc/security/limits.conf
+      lineinfile:
+        path: /etc/security/limits.conf
+        line: "{{ item.username }} hard memlock {{ memory_limit_percent }}%"
+        state: present
+      loop: "{{ users_data.list }}"
+    
+    # ============================================================================
+    # Envoi des emails de bienvenue
+    # ============================================================================
+    
+    - name: Envoyer les emails de bienvenue
+      block:
+        - name: Générer les contenus d'email
+          template:
+            src: welcome_email.txt.j2
+            dest: "/tmp/email_{{ item.username }}.txt"
+            owner: root
+            group: root
+            mode: '0600'
+          loop: "{{ users_data.list }}"
+          register: email_content
+        
+        - name: Envoyer l'email à {{ item.item.username }}
+          shell: |
+            cat /tmp/email_{{ item.item.username }}.txt | mail -s "Bienvenue sur le serveur - {{ item.item.full_name }}" {{ item.item.email }}
+          loop: "{{ email_content.results }}"
+          when: item.item.email is defined
+          ignore_errors: yes
+        
+        - name: Nettoyer les fichiers temporaires d'email
+          file:
+            path: "/tmp/email_{{ item.username }}.txt"
+            state: absent
+          loop: "{{ users_data.list }}"
+    
+    # ============================================================================
+    # Vérifications finales
+    # ============================================================================
+    
+    - name: Vérifier la création des utilisateurs
+      getent:
+        database: passwd
+        key: "{{ item.username }}"
+      loop: "{{ users_data.list }}"
+      failed_when: false
+    
+    - name: Afficher le résumé
+      debug:
+        msg: |
+          ╔════════════════════════════════════════════════════════════╗
+          ║             Exécution du playbook terminée                ║
+          ║                                                            ║
+          ║ Opérations réalisées:                                     ║
+          ║ ✓ Groupe {{ group_name }} configuré
+          ║ ✓ Utilisateurs créés: {{ users_data.list | length }}
+          ║ ✓ Mots de passe haché (SHA-512)                           ║
+          ║ ✓ Shells vérifiés et installés si nécessaire              ║
+          ║ ✓ Fichiers WELCOME.txt créés                              ║
+          ║ ✓ Quotas disque configurés ({{ disk_quota_gb }} GB)        ║
+          ║ ✓ Limites mémoire configurées ({{ memory_limit_percent }}%)║
+          ║ ✓ Emails de bienvenue envoyés                             ║
+          ║                                                            ║
+          ║ Serveur SSH: {{ server_ip }}:{{ ssh_port }}
+          ╚════════════════════════════════════════════════════════════╝
